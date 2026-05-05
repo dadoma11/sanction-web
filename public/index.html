@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Moderación</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ══ LOGIN ══ -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">⚖️</div>
+      <h1>Panel de Moderación</h1>
+      <div class="login-tabs">
+        <button class="login-tab active" data-form="login">Iniciar sesión</button>
+        <button class="login-tab" data-form="register">Registrarse</button>
+      </div>
+
+      <form id="form-login">
+        <input type="text"     id="l-user" placeholder="Usuario" autocomplete="username" required />
+        <input type="password" id="l-pass" placeholder="Contraseña" autocomplete="current-password" required />
+        <button type="submit" class="btn-confirm">Entrar</button>
+        <button type="button" class="btn-forgot" id="btn-forgot">¿Olvidaste la contraseña?</button>
+        <div class="login-error hidden" id="l-error"></div>
+      </form>
+
+      <form id="form-register" class="hidden" enctype="multipart/form-data">
+        <input type="text"     id="r-user"  placeholder="Nombre de usuario" required />
+        <input type="password" id="r-pass"  placeholder="Contraseña" required />
+        <div class="color-row">
+          <label>Color de perfil</label>
+          <input type="color" id="r-color" value="#6366f1" />
+        </div>
+        <div class="avatar-row">
+          <label class="avatar-label" for="r-avatar">
+            <div class="avatar-preview" id="r-avatar-preview">📷</div>
+            <span>Foto de perfil <span class="optional">(opcional)</span></span>
+          </label>
+          <input type="file" id="r-avatar" accept="image/*" class="hidden" />
+        </div>
+        <select id="r-sec-question" required>
+          <option value="" disabled selected>Pregunta de seguridad…</option>
+          <option>¿Nombre de tu primera mascota?</option>
+          <option>¿Ciudad donde naciste?</option>
+          <option>¿Nombre de tu mejor amigo de infancia?</option>
+          <option>¿Cuál es tu película favorita?</option>
+          <option>¿Cuál es el nombre de tu colegio?</option>
+        </select>
+        <input type="text" id="r-sec-answer" placeholder="Respuesta de seguridad" required autocomplete="off" />
+        <button type="submit" class="btn-confirm">Crear cuenta</button>
+        <div class="login-error hidden" id="r-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══ APP ══ -->
+  <div id="app-screen" class="hidden">
+    <header>
+      <div class="header-left">
+        <span class="header-logo">⚖️</span>
+        <h1>Panel de Moderación</h1>
+      </div>
+      <div class="header-right">
+        <div class="user-badge" id="user-badge"></div>
+        <button class="btn-icon" id="btn-logout" title="Cerrar sesión">🚪</button>
+        <button class="btn-icon" id="btn-delete-account" title="Borrar mi cuenta">🗑️</button>
+      </div>
+    </header>
+
+    <div class="app">
+      <!-- Tabs principales -->
+      <div class="tabs">
+        <button class="tab active" data-tab="sanctions">⚖️ Sanciones</button>
+        <button class="tab"        data-tab="tickets">🎫 Tickets</button>
+        <button class="tab"        data-tab="overview">👥 Comparativa</button>
+        <button class="tab"        data-tab="history">📋 Historial</button>
+      </div>
+
+      <!-- ══ SANCIONES ══ -->
+      <div id="tab-sanctions" class="tab-content">
+        <div class="summary-row">
+          <div class="summary-card">
+            <div class="s-label">Total histórico</div>
+            <div class="s-value" id="s-total-all">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-label">Total este mes</div>
+            <div class="s-value" id="s-total-month">0</div>
+          </div>
+          <div class="summary-card goal-card">
+            <div class="s-label">Objetivo mensual</div>
+            <div class="goal-row">
+              <div class="s-value" id="s-goal-value">—</div>
+              <button class="btn-icon" id="s-btn-edit-goal">✏️</button>
+            </div>
+            <div id="s-goal-edit" class="hidden">
+              <input id="s-goal-input" type="number" min="1" placeholder="Introduce objetivo" />
+              <button class="btn-save" id="s-btn-save-goal">Guardar</button>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" id="s-progress-fill"></div></div>
+            <div class="goal-remaining" id="s-goal-remaining"></div>
+          </div>
+        </div>
+
+        <div class="counter-card">
+          <div class="counter-label">Sanciones hoy</div>
+          <div class="counter-value" id="s-today-count">0</div>
+          <div class="counter-actions">
+            <button class="btn-remove" id="s-btn-remove" disabled>➖ Retirar</button>
+            <button class="btn-add"    id="s-btn-add">➕ Añadir</button>
+          </div>
+        </div>
+
+        <div class="bottom-row">
+          <div class="panel calendar-panel">
+            <div class="panel-header">
+              <button class="btn-nav" id="s-cal-prev">‹</button>
+              <span id="s-cal-title"></span>
+              <button class="btn-nav" id="s-cal-next">›</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span>
+              <span>Vi</span><span>Sa</span><span>Do</span>
+            </div>
+            <div class="cal-grid" id="s-cal-grid"></div>
+          </div>
+          <div class="panel chart-panel">
+            <div class="panel-header"><span id="s-chart-title">Sanciones del mes</span></div>
+            <canvas id="s-chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TICKETS ══ -->
+      <div id="tab-tickets" class="tab-content hidden">
+        <div class="summary-row">
+          <div class="summary-card">
+            <div class="s-label">Total histórico</div>
+            <div class="s-value" id="t-total-all">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="s-label">Total este mes</div>
+            <div class="s-value" id="t-total-month">0</div>
+          </div>
+          <div class="summary-card goal-card">
+            <div class="s-label">Objetivo mensual</div>
+            <div class="goal-row">
+              <div class="s-value" id="t-goal-value">—</div>
+              <button class="btn-icon" id="t-btn-edit-goal">✏️</button>
+            </div>
+            <div id="t-goal-edit" class="hidden">
+              <input id="t-goal-input" type="number" min="1" placeholder="Introduce objetivo" />
+              <button class="btn-save" id="t-btn-save-goal">Guardar</button>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" id="t-progress-fill"></div></div>
+            <div class="goal-remaining" id="t-goal-remaining"></div>
+          </div>
+        </div>
+
+        <div class="counter-card">
+          <div class="counter-label">Tickets hoy</div>
+          <div class="counter-value" id="t-today-count">0</div>
+          <div class="counter-actions">
+            <button class="btn-remove" id="t-btn-remove" disabled>➖ Retirar</button>
+            <button class="btn-add t"  id="t-btn-add">➕ Añadir</button>
+          </div>
+        </div>
+
+        <div class="bottom-row">
+          <div class="panel calendar-panel">
+            <div class="panel-header">
+              <button class="btn-nav" id="t-cal-prev">‹</button>
+              <span id="t-cal-title"></span>
+              <button class="btn-nav" id="t-cal-next">›</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span>
+              <span>Vi</span><span>Sa</span><span>Do</span>
+            </div>
+            <div class="cal-grid" id="t-cal-grid"></div>
+          </div>
+          <div class="panel chart-panel">
+            <div class="panel-header"><span id="t-chart-title">Tickets del mes</span></div>
+            <canvas id="t-chart-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ HISTORIAL ══ -->
+      <div id="tab-history" class="tab-content hidden">
+        <div class="history-toolbar">
+          <select id="hist-filter">
+            <option value="all">Todo</option>
+            <option value="sanction">Solo sanciones</option>
+            <option value="ticket">Solo tickets</option>
+          </select>
+        </div>
+        <div id="history-list"></div>
+      </div>
+
+      <!-- ══ COMPARATIVA ══ -->
+      <div id="tab-overview" class="tab-content hidden">
+        <div class="overview-header">
+          <span class="s-label">Mes actual — todos los usuarios</span>
+          <div class="ov-nav">
+            <button class="btn-nav" id="ov-prev">‹</button>
+            <span id="ov-title"></span>
+            <button class="btn-nav" id="ov-next">›</button>
+          </div>
+        </div>
+        <div class="overview-grid" id="overview-grid"></div>
+        <div class="panel" style="margin-top:14px">
+          <div class="panel-header"><span id="ov-chart-title">Sanciones comparativa</span></div>
+          <canvas id="ov-chart-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: AÑADIR SANCIÓN -->
+  <div class="modal-overlay hidden" id="add-modal-overlay">
+    <div class="modal add-modal">
+      <div class="modal-header">
+        <span>➕ Nueva sanción</span>
+        <button class="btn-icon" id="add-modal-cancel">✕</button>
+      </div>
+      <div class="add-modal-body">
+        <div class="add-modal-date" id="add-modal-date"></div>
+        <label class="add-label">Nota <span class="optional">(opcional)</span></label>
+        <textarea id="add-note" placeholder="Motivo, usuario, descripción..." rows="3"></textarea>
+        <label class="add-label">Evidencias <span class="optional">(opcional)</span></label>
+        <div class="evidence-drop" id="add-evidence-drop">
+          <span>📎 Arrastra imágenes aquí o pega con Ctrl+V</span>
+        </div>
+        <div class="evidence-gallery" id="add-evidence-gallery"></div>
+        <div class="add-modal-actions">
+          <button class="btn-cancel" id="add-modal-discard">Cancelar</button>
+          <button class="btn-confirm" id="add-modal-confirm">✔ Confirmar sanción</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: VER DÍA -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="modal-date-title"></span>
+        <button class="btn-icon" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox hidden" id="lightbox">
+    <img id="lightbox-img" src="" />
+    <button class="btn-icon lightbox-close" id="lightbox-close">✕</button>
+  </div>
+
+  <!-- Modal: RECUPERAR CONTRASEÑA -->
+  <div class="modal-overlay hidden" id="forgot-overlay">
+    <div class="modal" style="width:400px">
+      <div class="modal-header">
+        <span>🔑 Recuperar contraseña</span>
+        <button class="btn-icon" id="forgot-close">✕</button>
+      </div>
+      <div class="modal-body" style="gap:10px">
+        <div id="forgot-step1">
+          <input type="text" id="forgot-user" placeholder="Nombre de usuario" style="width:100%;background:#151824;border:1px solid #2d3148;border-radius:8px;color:#e2e8f0;padding:10px 14px;font-size:.95rem" />
+          <button class="btn-confirm" style="width:100%;margin-top:10px" id="forgot-btn-step1">Continuar</button>
+          <div class="login-error hidden" id="forgot-error1"></div>
+        </div>
+        <div id="forgot-step2" class="hidden">
+          <div class="s-label" id="forgot-question-text" style="margin-bottom:8px;font-size:.9rem;color:#cbd5e1"></div>
+          <input type="text" id="forgot-answer" placeholder="Tu respuesta" style="width:100%;background:#151824;border:1px solid #2d3148;border-radius:8px;color:#e2e8f0;padding:10px 14px;font-size:.95rem" autocomplete="off" />
+          <input type="password" id="forgot-newpass" placeholder="Nueva contraseña" style="width:100%;background:#151824;border:1px solid #2d3148;border-radius:8px;color:#e2e8f0;padding:10px 14px;font-size:.95rem;margin-top:8px" />
+          <button class="btn-confirm" style="width:100%;margin-top:10px" id="forgot-btn-step2">Cambiar contraseña</button>
+          <div class="login-error hidden" id="forgot-error2"></div>
+        </div>
+        <div id="forgot-step3" class="hidden" style="text-align:center;padding:10px 0;color:#22c55e;font-weight:600">✅ Contraseña cambiada. Ya puedes iniciar sesión.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

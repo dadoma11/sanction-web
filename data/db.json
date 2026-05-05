@@ -1,0 +1,15 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "dadoma11",
+      "password": "$2a$10$kxVxZ1yKvUOjhvZYIYTl7Oy8o8hJSR07IN6pZBOp7wx9Q/9nsDKw.",
+      "color": "#f10909",
+      "created": "2026-05-05T12:15:21.616Z"
+    }
+  ],
+  "sanctions": [],
+  "tickets": [],
+  "evidence": [],
+  "goals": []
+}
