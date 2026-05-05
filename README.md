@@ -9,64 +9,69 @@ npm install
 npm start
 ```
 
-Abre http://localhost:3000 — en local usa SQLite en archivos dentro de `data/`.
+Abre http://localhost:3000 — los datos se guardan en `data/` (SQLite local).
 
 ---
 
-## Despliegue en Render (gratis, datos persistentes)
+## Despliegue en Fly.io (gratis, datos persistentes)
 
-Los datos se guardan en **Turso** — SQLite en la nube, plan gratuito: 500 DBs, 9 GB.
+Fly.io tiene un plan gratuito con volúmenes persistentes — los datos nunca se pierden.
 
-### 1. Crear cuenta en Turso
-
-Ve a [turso.tech](https://turso.tech) y crea una cuenta gratuita.
-
-Instala la CLI:
-```bash
-npm install -g @turso/cli
-turso auth login
-```
-
-### 2. Crear la DB principal (usuarios)
+### 1. Instalar flyctl
 
 ```bash
-turso db create sanction-main
-turso db show sanction-main
-# Copia la URL: libsql://sanction-main-<tu-usuario>.turso.io
+# Windows (PowerShell)
+pwsh -Command "iwr https://fly.io/install.ps1 -useb | iex"
 
-turso db tokens create sanction-main
-# Copia el token
+# macOS / Linux
+curl -L https://fly.io/install.sh | sh
 ```
 
-### 3. Obtener token de organización (para DBs por usuario)
+### 2. Login y despliegue
 
 ```bash
-turso auth token
-# Este token sirve para crear/acceder a todas las DBs de tu org
+fly auth login
+fly launch --no-deploy
 ```
 
-Anota también tu nombre de organización (es tu usuario de Turso).
+Cuando pregunte si quieres copiar la configuración de `fly.toml`, di **yes**.  
+Cuando pregunte si quieres crear una base de datos PostgreSQL, di **no**.
 
-### 4. Desplegar en Render
+### 3. Crear el volumen persistente
 
-1. Conecta el repo en [render.com](https://render.com)
-2. Render detecta `render.yaml` automáticamente
-3. En **Environment Variables** añade:
+```bash
+fly volumes create sanction_data --size 1 --region mad
+```
 
-| Variable | Valor |
-|---|---|
-| `TURSO_MAIN_URL` | `libsql://sanction-main-<tu-usuario>.turso.io` |
-| `TURSO_MAIN_TOKEN` | token del paso 2 |
-| `TURSO_ORG` | tu nombre de usuario de Turso |
-| `TURSO_USER_TOKEN` | token del paso 3 |
+> Cambia `mad` (Madrid) por la región más cercana a ti si quieres.  
+> Regiones disponibles: `mad`, `cdg` (París), `lhr` (Londres), `iad` (Virginia)...
 
-4. Despliega — sin disco de pago, datos persistentes para siempre.
+### 4. Desplegar
+
+```bash
+fly deploy
+```
+
+### 5. Abrir la app
+
+```bash
+fly open
+```
+
+---
+
+### Actualizaciones futuras
+
+Cada vez que hagas cambios:
+
+```bash
+git add . && git commit -m "update"
+fly deploy
+```
 
 ### Cómo funciona
 
-- `TURSO_MAIN_URL` → DB de usuarios (login, registro)
-- Cada usuario tiene su propia DB en Turso: `<org>-user-<id>.turso.io`
-- Las DBs de usuario se crean automáticamente al registrarse
-- Las imágenes (evidencias, avatares) se sirven desde el filesystem de Render — son efímeras, pero los datos numéricos (sanciones, tickets, historial) persisten siempre en Turso
-
-> **Nota sobre imágenes:** En el plan gratuito de Render el filesystem se resetea en cada deploy. Los contadores, historial y objetivos persisten siempre. Si necesitas que las imágenes también persistan, añade un Render Disk de 1GB (~$0.25/mes).
+- El volumen `sanction_data` se monta en `/data` dentro del contenedor
+- Ahí se guardan: `main.db` (usuarios), `users/{id}.db` (datos por usuario), `evidence/` y `avatars/`
+- El volumen **persiste entre deploys y reinicios** — los datos nunca se pierden
+- Plan gratuito de Fly.io incluye 3GB de volumen gratis

@@ -8,7 +8,7 @@ const { createClient } = require('@libsql/client');
 
 const app    = express();
 const PORT   = process.env.PORT || 3000;
-const DATA   = path.join(__dirname, 'data');
+const DATA   = process.env.DATA_DIR || path.join(__dirname, 'data');
 const EV_DIR = path.join(DATA, 'evidence');
 const AV_DIR = path.join(DATA, 'avatars');
 
